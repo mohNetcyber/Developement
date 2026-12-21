@@ -1,0 +1,670 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{url}
+
+\geometry{top=2.6cm,bottom=2.6cm,left=2.8cm,right=2.5cm}
+\setstretch{1.15}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{1.2em}
+\setlist[itemize]{topsep=0.25em,itemsep=0.2em}
+\setlist[enumerate]{topsep=0.25em,itemsep=0.2em}
+
+\definecolor{navy}{HTML}{10243A}
+\definecolor{teal}{HTML}{138B7B}
+\definecolor{lightblue}{HTML}{EAF2F8}
+\definecolor{codebg}{HTML}{F4F6F8}
+\definecolor{codegreen}{HTML}{286B45}
+\definecolor{codeblue}{HTML}{20558A}
+\definecolor{codered}{HTML}{9B3541}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=teal,
+  citecolor=teal,
+  pdftitle={DiplomaChain -- Rapport technique},
+  pdfauthor={Mohamed TRAORE et Hajar SHRIRI}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small DiplomaChain}
+\fancyhead[R]{\small Rapport technique}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\lstdefinelanguage{Solidity}{
+  keywords={pragma,solidity,contract,is,import,bytes32,address,uint256,string,bool,bytes,
+    mapping,event,enum,struct,error,modifier,constructor,external,public,private,internal,
+    view,pure,returns,return,if,revert,require,emit,storage,calldata,memory,constant,
+    onlyRole,nonReentrant},
+  keywordstyle=\color{codeblue}\bfseries,
+  comment=[l]{//},
+  commentstyle=\color{codegreen}\itshape,
+  string=[b]",
+  stringstyle=\color{codered},
+  sensitive=true
+}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{black!15},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{black!50},
+  xleftmargin=1em,
+  framexleftmargin=0.5em
+}
+
+\newcommand{\figureplaceholder}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{images/#1}{%
+      \includegraphics[width=0.88\textwidth,height=0.52\textheight,keepaspectratio]{images/#1}%
+    }{%
+      \fbox{\begin{minipage}[c][4.2cm][c]{0.84\textwidth}
+        \centering
+        {\Large\color{teal}\textbf{Emplacement de figure}}\\[0.8em]
+        {\ttfamily\small\detokenize{images/#1}}\\[0.8em]
+        \parbox{0.78\textwidth}{\centering #2}
+      \end{minipage}}%
+    }%
+    \caption{#3}
+    \label{fig:#1}
+  \end{figure}%
+}
+
+\newcommand{\important}[1]{%
+  \begin{quote}\color{navy}\textbf{Point important.} #1\end{quote}%
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.2cm}
+  {\Large\textsc{Projet de fin de module}\par}
+  \vspace{0.35cm}
+  {\large Technologie Blockchain\par}
+  \vspace{2.0cm}
+  {\Huge\bfseries\color{navy} DiplomaChain\par}
+  \vspace{0.5cm}
+  {\LARGE Plateforme d'émission et de vérification\\ de diplômes basée sur la blockchain\par}
+  \vspace{1.2cm}
+  {\large Rapport technique détaillé\par}
+  \vfill
+  \begin{tabular}{rl}
+    \textbf{Établissement :} & École Nationale des Sciences Appliquées de Fès\\[0.4cm]
+    \textbf{Membres du groupe :} & Mohamed TRAORE\\[0.4cm]
+    & Hajar SHRIRI\\[0.4cm]
+    \textbf{Filière :} & GSCSI-3\\[0.4cm]
+    \textbf{Encadrant :} & Pr. Said Hraoui\\[0.4cm]
+    \textbf{Année universitaire :} & 2026--2027\\[0.4cm]
+    \textbf{Date :} & 20 décembre 2026
+  \end{tabular}
+  \vfill
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+Ce rapport présente la conception et la réalisation de DiplomaChain, une application décentralisée destinée à l'ancrage et à la vérification de diplômes. Le projet répond au problème de la vérification manuelle et lente des titres académiques en associant une empreinte cryptographique du document à un registre blockchain public. L'application calcule localement le SHA-256 du PDF, tandis qu'un contrat intelligent Solidity conserve l'empreinte, les adresses de référence, la date, l'URI déclarée et le statut du diplôme.
+
+Le système met en œuvre un contrôle d'accès fondé sur les rôles OpenZeppelin. L'administrateur ajoute ou retire les adresses d'émetteurs. Une institution autorisée émet des diplômes et ne peut révoquer que ses propres émissions. Le vérificateur consulte publiquement un identifiant et une empreinte sans connecter de portefeuille. L'étudiant consulte, depuis l'interface, les enregistrements associés à l'adresse connectée et peut produire un QR code qui préremplit un lien de vérification.
+
+Une fonctionnalité bonus de signature numérique EIP-712 est également intégrée. L'institution signe les champs structurés du diplôme dans son portefeuille; le contrat récupère l'adresse signataire, compare celle-ci à l'émetteur autorisé, incrémente un nonce anti-rejeu et conserve la signature. L'application est construite avec React, Vite et ethers.js; Hardhat sert à compiler, tester et exécuter une blockchain locale. La suite actuelle comporte huit tests unitaires et mesure une couverture de 91,67\,\% des fonctions du contrat.
+
+Le rapport décrit les besoins, l'architecture, le modèle de données, les flux de transaction, les mécanismes cryptographiques, les tests, le déploiement local, les risques de sécurité et les limites observées. Il précise également que certaines options du cahier des charges -- Verifiable Credentials W3C, méta-transactions et trésorerie partagée -- ne sont pas implémentées à ce stade. Il rappelle enfin qu'une adresse Ethereum et ses événements sont publics : l'absence de noms en clair ne constitue pas à elle seule une garantie d'anonymat ni une conformité juridique complète au RGPD.
+
+\textbf{Mots-clés :} blockchain, Ethereum, Solidity, diplôme, SHA-256, EIP-712, contrôle d'accès, vérification publique.
+
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+This report describes DiplomaChain, a decentralized application for anchoring and verifying academic diplomas. The system computes the SHA-256 digest of a PDF in the browser and records the digest and associated reference data in a Solidity smart contract. It provides role-based issuer management, diploma issuance and revocation, public verification, a student dashboard, QR-code generation, event history, and an EIP-712 issuer signature verified by the contract.
+
+The implementation uses OpenZeppelin access-control and cryptography utilities, Hardhat for local development and tests, and a React/Vite frontend connected through ethers.js. Eight contract tests currently pass, with 91.67\% function coverage. This report separates implemented behavior from requirements that remain outside the current scope, including W3C Verifiable Credentials, gasless meta-transactions, and a shared treasury. It also examines privacy, key compromise, signature replay protection, deployment reproducibility, and the limitations of a public blockchain registry.
+
+\textbf{Keywords:} blockchain, Ethereum, Solidity, diploma, SHA-256, EIP-712, access control, public verification.
+
+\chapter*{Périmètre du rapport}
+\addcontentsline{toc}{chapter}{Périmètre du rapport}
+
+Ce rapport décrit la version livrée de DiplomaChain à partir du cahier des charges et de l'implémentation. Il distingue les fonctions disponibles des évolutions envisagées; les captures illustrent des essais effectués sur le réseau local Hardhat. Aucun déploiement sur Sepolia ni service de stockage externe n'est présenté comme réalisé.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+\chapter{Introduction générale}
+
+\section{Contexte}
+Les diplômes sont des attestations importantes pour l'accès à l'emploi, la poursuite d'études et certaines démarches administratives. La vérification traditionnelle implique souvent une prise de contact avec l'institution émettrice, des échanges de courriels et une validation manuelle. Cette démarche peut prendre du temps, mobiliser des ressources et ne pas être facilement réalisable lorsqu'un candidat a étudié dans un autre pays ou dans une institution difficile à joindre.
+
+La falsification documentaire crée un risque pour les employeurs, les établissements et les diplômés. Une solution technique peut fournir une preuve d'intégrité et une trace vérifiable de l'émission. La blockchain offre un registre partagé, ordonné et résistant à la modification unilatérale. Elle ne rend cependant pas automatiquement vraies les informations émises : la confiance dépend toujours de l'identité et du processus de l'institution qui ancre l'enregistrement.
+
+\section{Problème étudié}
+La question centrale est la suivante : comment permettre à un tiers de vérifier en quelques instants qu'un fichier présenté correspond à une émission enregistrée par une institution autorisée, sans transmettre le PDF à un service central et sans demander au vérificateur de créer un compte ?
+
+Le projet répond par une architecture hybride. Le document complet demeure hors chaîne. Le navigateur calcule un hash SHA-256 et la blockchain reçoit ce hash, un identifiant, l'adresse du destinataire, l'adresse de l'émetteur, une URI déclarée, une date et un statut. Un vérificateur fournit l'identifiant et le fichier ou son hash; le contrat compare l'empreinte et renvoie le statut.
+
+\section{Objectifs du rapport}
+Ce rapport vise à fournir une description suffisamment précise pour qu'un lecteur puisse comprendre le fonctionnement et reproduire la démonstration. Il couvre les exigences du sujet, l'analyse des acteurs, la conception du contrat, les signatures numériques, l'application web, le protocole de test, la sécurité, la confidentialité et les limites.
+
+Un autre objectif est de distinguer les fonctionnalités effectivement présentes des options souhaitées mais non livrées. Cette distinction évite de confondre une perspective ou une maquette avec une fonction opérationnelle. Le dépôt a été inspecté à cette fin; les affirmations de ce rapport se rapportent aux sources livrées et non à une architecture future.
+
+\section{Contributions de l'équipe}
+\begin{table}[H]
+\centering
+\caption{Répartition des contributions au projet}
+\begin{tabularx}{\textwidth}{p{3.2cm}X}
+\toprule
+\textbf{Membre} & \textbf{Contribution}\\
+\midrule
+Mohamed TRAORE & Réalisation du traitement côté backend et blockchain, notamment la logique métier et le contrat intelligent.\\
+Hajar SHRIRI & Conception et réalisation de l'interface frontend et des parcours utilisateur.\\
+\multicolumn{2}{X}{La définition de l'architecture générale et des choix de conception a été menée conjointement.}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\figureplaceholder{architecture-globale.png}{Composants et échanges entre navigateur, portefeuille, nœud RPC, contrat et blockchain.}{Vue générale de l'architecture de DiplomaChain.}
+
+\chapter{Cahier des charges et périmètre fonctionnel}
+
+\section{Périmètre fonctionnel}
+Le projet met en œuvre une plateforme d'émission et de vérification de diplômes à partir du cahier des charges « Technologie Blockchain ». Le périmètre couvre le hachage du PDF côté navigateur, l'enregistrement sur chaîne, la gestion des émetteurs, l'émission et la révocation, la consultation par le titulaire et la vérification publique. L'application est évaluée ici selon les fonctions réellement présentes dans le code.
+
+\section{Exigences fonctionnelles obligatoires}
+Les exigences F1 à F5 portent principalement sur le contrat. F1 demande l'émission d'un diplôme par son hash et une URI de métadonnées. F2 demande une révocation accompagnée d'un motif. F3 exige une fonction de vérification retournant la validité, l'émetteur, la date et le statut. F4 exige que seules les adresses autorisées puissent émettre. F5 requiert les événements d'émission et de révocation.
+
+Les exigences F6 à F9 décrivent l'application. L'institution doit pouvoir choisir le PDF et déclencher le hash côté client; l'étudiant doit consulter ses diplômes et créer un QR; une page publique doit vérifier un PDF ou un QR; enfin, l'historique des émissions doit être consultable. Ces exigences sont reliées dans ce projet à des interfaces React et à des appels ethers.js.
+
+\section{Contraintes non fonctionnelles}
+Le sujet demande Solidity 0.8.x ou supérieur, Hardhat ou Foundry, un frontend React ou équivalent et une connexion ethers.js/Web3.js. Le déploiement doit pouvoir être démontré sur un réseau local ou une testnet Sepolia. Les tests doivent couvrir au moins 80\,\% des fonctions du contrat. Le principe de confidentialité indiqué dans le sujet est l'absence de données personnelles en clair on-chain.
+
+Le système doit également être compréhensible et reproductible. Les adresses de contrat, les réseaux, les clés de test et les étapes de lancement sont documentés. Les secrets ne sont pas versionnés. Le contrat doit refuser les paramètres incohérents et utiliser des contrôles d'accès vérifiés côté chaîne, plutôt que de s'appuyer uniquement sur l'affichage du frontend.
+
+\section{Exigences optionnelles}
+Le sujet cite quatre pistes bonus : signature numérique de l'institution, Verifiable Credentials W3C, récusation de gas ou méta-transactions, et support multi-institutions avec trésorerie partagée. La signature EIP-712 a été ajoutée au parcours d'émission. Les trois autres options ne sont pas implémentées dans le dépôt examiné.
+
+\begin{table}[H]
+\centering
+\caption{Correspondance synthétique entre exigences et réalisation}
+\begin{tabularx}{\textwidth}{p{1.3cm}X p{2.3cm}}
+\toprule
+\textbf{Réf.} & \textbf{Exigence} & \textbf{État observé}\\
+\midrule
+F1 & Ancrer l'empreinte du document et une URI & Réalisée; hash SHA-256 et URI stockés\\
+F2 & Révoquer avec motif & Réalisée; émetteur d'origine seulement\\
+F3 & Vérification publique avec statut & Réalisée; quatre statuts\\
+F4 & Restreindre l'émission aux émetteurs autorisés & Réalisée avec rôle d'émetteur\\
+F5 & Événements d'émission et de révocation & Réalisée\\
+F6 & Interface institution et hash navigateur & Réalisée; émission signée EIP-712\\
+F7 & Liste étudiant et QR & Réalisée via l'adresse connectée\\
+F8 & Vérification sans portefeuille & Réalisée pour ID + fichier/hash; pas de scanner caméra\\
+F9 & Historique d'événements & Réalisée avec interrogation du fournisseur RPC\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Acteurs, rôles et modèle de confiance}
+
+\section{Institution émettrice}
+Une institution est représentée dans le contrat par une adresse Ethereum disposant du rôle \texttt{ISSUER\_ROLE}. L'adresse peut émettre un diplôme après avoir fourni une signature EIP-712 valide. Elle peut aussi révoquer uniquement les diplômes dont elle est l'émetteur. Cette règle limite l'autorité d'une institution sur les enregistrements appartenant aux autres.
+
+Dans l'interface, les boutons d'émission et de révocation sont activés lorsque l'adresse connectée est reconnue comme émetteur. Cette décision d'affichage améliore l'expérience utilisateur, mais n'est pas l'autorité de sécurité. Un utilisateur peut appeler le contrat en dehors du site; les modificateurs Solidity protègent donc aussi les fonctions.
+
+\section{Administrateur}
+Le constructeur attribue \texttt{DEFAULT\_ADMIN\_ROLE} à l'adresse administrateur passée au déploiement. Cette adresse peut appeler les fonctions d'ajout et de retrait d'émetteurs. OpenZeppelin AccessControl est utilisé plutôt que le patron \texttt{Ownable} mentionné comme exemple dans le sujet.
+
+Le script de déploiement de démonstration ajoute également le rôle d'émetteur au déployeur. Ainsi, sur Hardhat, un seul compte peut agir comme administrateur et institution initiale. Cette configuration facilite les essais, mais une installation de production devrait distinguer les responsabilités et protéger la clé d'administration, idéalement avec une multisignature.
+
+\section{Étudiant}
+Le contrat associe un ou plusieurs identifiants à l'adresse fournie par l'institution. Dans la dApp actuelle, l'onglet étudiant prend l'adresse du portefeuille connecté, interroge \texttt{getStudentDiplomas}, puis charge chaque struct diplôme. Cette interface n'exige pas de transaction et ne prélève pas de gas.
+
+Le smart contract ne vérifie pas qu'un utilisateur est le titulaire lorsqu'il lit un enregistrement : toutes les fonctions de lecture sont publiques. L'adresse du titulaire est un identifiant pseudonyme visible sur la chaîne. Le terme « espace étudiant » décrit donc une vue utilisateur, non une frontière de confidentialité cryptographique.
+
+\section{Vérificateur}
+Le vérificateur peut consulter l'onglet public et fournir un identifiant ainsi que le document ou son hash. Une lecture \texttt{eth\_call} suffit; aucun compte MetaMask n'est requis. Une connexion peut être utilisée pour d'autres espaces, mais ne fait pas partie du parcours de vérification publique.
+
+\section{Matrice des permissions}
+\begin{table}[H]
+\centering
+\caption{Permissions de haut niveau}
+\begin{tabularx}{\textwidth}{X c c c c}
+\toprule
+\textbf{Opération} & \textbf{Admin} & \textbf{Émetteur} & \textbf{Étudiant} & \textbf{Public}\\
+\midrule
+Ajouter/retirer un émetteur & Oui & Non & Non & Non\\
+Émettre un diplôme & Si rôle émetteur & Oui & Non & Non\\
+Révoquer une émission propre & Si émetteur d'origine & Oui & Non & Non\\
+Vérifier ID et hash & Oui & Oui & Oui & Oui\\
+Lire une liste d'adresse & Oui & Oui & Oui & Oui on-chain\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\figureplaceholder{matrice-roles.png}{Rôles, permissions d'écriture et fonctions de lecture publiques.}{Rôles fonctionnels et permissions du registre.}
+
+\chapter{Fondements blockchain et cryptographiques}
+
+\section{Registre distribué}
+Une blockchain est une suite de blocs reliés par des engagements cryptographiques et validés selon un protocole réseau. Une transaction modifie l'état du contrat et est incluse dans un bloc. Une lecture d'état peut être exécutée sans créer de transaction. Sur Hardhat, la chaîne locale est contrôlée par le développeur; elle sert à reproduire le fonctionnement mais ne fournit pas la décentralisation d'un réseau public.
+
+Dans DiplomaChain, les transactions d'émission, de révocation, d'autorisation d'émetteur et de retrait d'émetteur modifient l'état. Les fonctions \texttt{verify}, \texttt{getDiploma} et \texttt{getStudentDiplomas} ne modifient rien. Cette distinction explique pourquoi une vérification publique ne demande pas de signature ni de paiement du gas.
+
+\section{Empreinte SHA-256}
+SHA-256 prend une suite d'octets arbitraire et produit une sortie de 256 bits, soit 32 octets. Le navigateur lit le contenu exact du PDF avec \texttt{arrayBuffer()}, calcule le digest via l'API Web Crypto et l'encode en \texttt{bytes32} pour ethers.js.
+
+Une modification, même mineure, du PDF entraîne normalement une empreinte différente. La fonction est déterministe : le même contenu binaire fournit le même hash. La sécurité repose sur la résistance aux préimages et aux collisions de l'algorithme; elle ne prouve pas l'authenticité du contenu émis. Cette dernière dépend de l'émetteur et de ses procédures.
+
+\section{Identifiant de diplôme}
+Le contrat calcule le \texttt{diplomaId} avec Keccak-256 sur l'adresse étudiante, le hash, l'adresse de l'émetteur, l'horodatage, le numéro de bloc et le nombre actuel de diplômes de l'étudiant. Cet identifiant référence une entrée. Il n'est pas le hash du PDF et ne peut pas être utilisé à sa place dans une vérification.
+
+Les paramètres sont encodés en types de taille fixe dans la formule actuelle. Le destinataire doit néanmoins conserver l'identifiant retourné par l'événement \texttt{Issued}; une perte de l'ID complique le parcours utilisateur, même si les événements restent consultables.
+
+\section{Vérification et confiance}
+Une vérification positive établit que le hash présenté est identique au hash associé à un identifiant précis et que l'entrée n'est pas révoquée. Elle ne démontre pas à elle seule que la personne en face contrôle l'adresse étudiante, que l'institution est légalement reconnue ou que les métadonnées externes sont exactes.
+
+\important{La blockchain fournit une preuve d'intégrité et une trace publique. Elle ne remplace ni l'accréditation institutionnelle, ni l'identification civile, ni une procédure de gouvernance.}
+
+\chapter{Architecture générale}
+
+\section{Vue en couches}
+L'architecture comporte quatre couches. Le navigateur héberge l'interface React et effectue le hash. Le portefeuille injecté fournit un signer pour les signatures et transactions. ethers.js construit les appels ABI et communique avec le fournisseur JSON-RPC. Enfin, le contrat Solidity vérifie les rôles, la signature et l'état métier.
+
+Un fournisseur RPC local ou distant sert à lire la chaîne et à soumettre les transactions. Les données détaillées et les PDF ne sont pas hébergés dans cette version. Le champ \texttt{metadataURI} peut référencer un stockage externe, mais le projet ne réalise aucun upload IPFS ou serveur; une URI vide côté formulaire est remplacée par \texttt{offchain://metadata}.
+
+\section{Séparation on-chain/off-chain}
+On-chain sont placés les éléments nécessaires à l'intégrité, à l'autorisation, au statut et à l'indexation : hash, adresses, timestamps, URI, signature et événements. Off-chain reste le fichier PDF. Cette séparation réduit l'espace et le coût requis et évite de publier directement le contenu complet du diplôme.
+
+Elle ne signifie pas que toutes les données on-chain sont anonymes. Une adresse, une URI persistante et un hash de document peuvent devenir identifiants lorsqu'ils sont reliés à des informations externes. Toute donnée écrite doit donc être considérée comme publiquement durable.
+
+\section{Configuration réseau}
+Le fichier \texttt{hardhat.config.js} utilise le compilateur Solidity 0.8.26, l'optimisation avec 200 runs et la cible EVM Cancun, nécessaire avec la version d'OpenZeppelin résolue dans l'environnement. Les réseaux configurés sont Hardhat, localhost sur \url{http://127.0.0.1:8545} et Sepolia, dont le RPC et la clé sont fournis par variables d'environnement.
+
+Le frontend lit par défaut un RPC local et l'adresse de déploiement enregistrée dans sa configuration. Les variables \texttt{VITE\_CONTRACT\_ADDRESS} et \texttt{VITE\_RPC\_URL} permettent une configuration distante. L'adresse du contrat et le réseau doivent correspondre à la chaîne que l'utilisateur sélectionne dans son portefeuille.
+
+\figureplaceholder{architecture-detaillee.png}{Composants, flux JSON-RPC, empreinte du document et événements du contrat.}{Architecture détaillée, frontières de confiance et flux.}
+
+\chapter{Modèle de données et contrat}
+
+\section{Structure Diploma}
+Chaque entrée contient l'empreinte \path{diplomaHash}, les adresses \path{issuer} et \path{student}, l'horodatage \path{issuedAt}, le statut \path{revoked}, le motif \path{revocationReason}, une référence \path{metadataURI} et la \path{signature} EIP-712. L'identifiant \path{bytes32} sert de clé de mapping vers la structure.
+
+Le mapping privé \texttt{diplomas} empêche l'accès automatique à son getter généré, mais la fonction publique \texttt{getDiploma} retourne la structure complète. Le mot \texttt{private} en Solidity ne rend donc pas les données secrètes : il empêche seulement l'accès direct via une méthode de lecture automatique.
+
+\section{Structures d'indexation}
+Le mapping \texttt{studentDiplomas} maintient, pour chaque adresse, un tableau d'identifiants. Il permet la consultation de l'étudiant en un appel, puis l'interface récupère les structs un par un. Le mapping \texttt{diplomaHashExists} empêche l'émission du même PDF deux fois.
+
+Le mapping \texttt{issuerNonces} conserve le prochain nonce EIP-712 de chaque émetteur. Le nonce change seulement après une émission qui a passé les contrôles. Une signature préparée avec un nonce précédemment consommé n'est donc plus valide.
+
+\section{Événements}
+\path{Issued} publie l'identifiant, le titulaire, l'émetteur, le hash, l'URI et le timestamp. \path{Revoked} publie l'identifiant, l'émetteur, la raison et la date. Les événements d'ajout et de retrait d'émetteur tracent les changements d'autorisation.
+
+Les paramètres \texttt{indexed} facilitent le filtrage des événements par identifiant, titulaire et émetteur. La page historique actuelle récupère seulement \texttt{Issued} et \texttt{Revoked}; elle n'affiche pas les changements de rôles.
+
+\begin{table}[H]
+\centering
+\caption{Principales données persistées par le contrat}
+\begin{tabularx}{\textwidth}{p{3.3cm}p{2.3cm}X}
+\toprule
+\textbf{Champ} & \textbf{Type} & \textbf{Finalité}\\
+\midrule
+\path{diplomaHash} & \path{bytes32} & Empreinte SHA-256 du fichier PDF\\
+\path{issuer} & \path{address} & Adresse de l'institution émettrice\\
+\path{student} & \path{address} & Adresse associée au titulaire\\
+\path{issuedAt} & \path{uint256} & Horodatage de l'émission\\
+\path{revoked} & \path{bool} & Statut courant\\
+Motif & \path{string} & Motif public de révocation\\
+\path{metadataURI} & \path{string} & Référence déclarée par l'émetteur\\
+\path{signature} & \path{bytes} & Signature EIP-712 vérifiée\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\figureplaceholder{modele-donnees.png}{Structure Diploma, index par adresse et événements du registre.}{Modèle de données du contrat DiplomaRegistry.}
+
+\chapter{Contrôle d'accès et gestion des rôles}
+
+\section{AccessControl}
+Le contrat hérite d'OpenZeppelin \texttt{AccessControl}. \texttt{DEFAULT\_ADMIN\_ROLE} constitue le rôle administrateur, et \texttt{ISSUER\_ROLE} identifie les institutions habilitées. Le constructeur refuse une adresse admin nulle et accorde le rôle d'administration à l'adresse fournie.
+
+La fonction \texttt{addIssuer} exige le rôle admin, refuse l'adresse nulle, accorde le rôle d'émetteur et émet \texttt{IssuerAdded}. La fonction \texttt{removeIssuer} exige le rôle admin, refuse une adresse qui n'est pas actuellement émettrice, retire le rôle et émet \texttt{IssuerRemoved}. AccessControl fournit également les fonctions de gestion génériques des rôles; le rôle admin par défaut a des capacités importantes et doit être gardé.
+
+\section{Émission}
+La fonction d'émission est protégée par le modificateur \texttt{onlyRole}; le contrat vérifie le rôle de \texttt{msg.sender} dans la transaction. Un appel direct à l'ABI, un script ou un autre frontend ne peut pas contourner le contrôle en changeant l'interface.
+
+Le contrat vérifie ensuite l'adresse du titulaire, le hash, l'URI, l'unicité du hash et la signature cryptographique. Si une vérification échoue, l'ensemble de la transaction est annulé : aucune donnée partielle n'est conservée et le nonce reste inchangé.
+
+\section{Révocation}
+La révocation exige un émetteur autorisé, un diplôme existant et l'égalité entre \texttt{msg.sender} et l'émetteur enregistré. Le motif doit être non vide, et une seconde révocation est interdite. L'administrateur ne bénéficie pas d'un privilège explicite de révocation d'un diplôme émis par un autre compte.
+
+Cette sémantique favorise la responsabilité de l'émetteur. Elle présente une limite en cas de perte ou de retrait du rôle de l'émetteur original : il peut ne plus être possible de révoquer ses anciens diplômes par le parcours prévu. Une procédure de gouvernance ou un rôle de secours pourrait être étudié, mais élargirait l'autorité et le modèle de menace.
+
+\section{Interface et sécurité}
+L'interface détecte les rôles pour activer ou masquer certaines actions. Le vérificateur public reste accessible sans signer. Le contrôle visuel est une aide UX; le contrat reste la source de vérité. Les onglets ne sont pas, à eux seuls, une barrière d'accès.
+
+À l'état du code décrit dans ce rapport, l'entrée de navigation « Institution » est rendue pour tous les comptes; les fonctions d'émission sont désactivées si le compte n'a pas le rôle. La gestion des émetteurs n'est affichée que pour un administrateur. Cacher l'onglet aux étudiants peut être ajouté comme amélioration UX, mais ne remplace jamais les gardes on-chain.
+
+\chapter{Signature numérique EIP-712}
+
+\section{Pourquoi signer en plus du hash}
+Le hash fournit une empreinte du document, mais ne rend pas visible au lecteur une attestation explicite de l'émetteur. EIP-712 permet à un portefeuille de signer une structure de données typée. Le contrat peut récupérer l'adresse qui a signé et confirmer qu'elle correspond à l'émetteur autorisé qui soumet l'émission.
+
+La signature n'est pas une signature graphique placée sur le PDF. C'est une signature cryptographique sur des données structurées; elle prouve que le compte correspondant a signé ces champs, mais elle ne démontre pas automatiquement l'identité juridique ou l'accréditation de l'institution.
+
+\section{Champs signés et domaine}
+Le type \texttt{DiplomaCertificate} inclut l'adresse de l'étudiant, l'adresse de l'émetteur, le hash du PDF, le hash Keccak-256 de l'URI et le nonce de l'émetteur. Le domaine EIP-712 contient le nom \texttt{DiplomaRegistry}, la version \texttt{1}, le chain ID et l'adresse du contrat.
+
+Inclure le réseau et l'adresse du contrat évite qu'une signature préparée pour un autre déploiement ou une autre chaîne soit valable sans changement. Le nonce ajoute une protection contre la réutilisation d'une signature déjà consommée. La date d'émission et le numéro de bloc sont produits au moment de la transaction; ils ne sont pas signés dans cette structure.
+
+\section{Validation côté contrat}
+À l'émission, le contrat lit le nonce courant, construit le hash structuré et le digest EIP-712 via \texttt{\_hashTypedDataV4}. OpenZeppelin \texttt{ECDSA.recover} retrouve l'adresse signataire. Si celle-ci est différente de \texttt{msg.sender}, le contrat annule avec \texttt{InvalidSignature}.
+
+La signature est stockée dans la structure du diplôme et peut être lue via \texttt{getDiploma}. Elle augmente le coût d'écriture on-chain et rend cette preuve accessible publiquement. Une version optimisée pourrait stocker seulement un condensat de signature ou s'appuyer sur un événement/serveur de preuves, mais ce choix doit conserver la capacité de vérification et être justifié.
+
+\section{Expérience MetaMask}
+Dans le frontend, l'émetteur sélectionne le PDF, puis le navigateur calcule son SHA-256. ethers.js lit le nonce et prépare le payload typé. MetaMask affiche une demande de signature de données; celle-ci n'est pas encore une transaction payante. Après approbation, l'application transmet les données et la signature au contrat. MetaMask demande ensuite une confirmation de transaction avec gas.
+
+L'annulation de la première demande n'envoie pas de transaction. L'annulation de la deuxième laisse également l'état du contrat inchangé. Le message signé doit être examiné par l'utilisateur; la dApp ne devrait pas lui demander de signer des données inconnues ou qui ne correspondent pas au diplôme attendu.
+
+\begin{lstlisting}[language=Solidity,caption={Vérification simplifiée de la signature EIP-712}]
+uint256 nonce = issuerNonces[msg.sender];
+address recovered = _recoverDiplomaIssuer(
+    student, msg.sender, diplomaHash, metadataURI, nonce, signature
+);
+if (recovered != msg.sender) revert InvalidSignature();
+issuerNonces[msg.sender] = nonce + 1;
+\end{lstlisting}
+
+\figureplaceholder{metamask-signature.png}{Signature de données typées EIP-712 présentée par MetaMask lors d'une émission.}{Demande de signature EIP-712 lors d'une émission.}
+
+\chapter{Cycle d'émission et de révocation}
+
+\section{Préparation de l'émission}
+L'institution vérifie d'abord les informations du dossier selon son processus administratif. L'adresse étudiante doit être collectée et validée par un canal fiable. Le fichier PDF final est sélectionné depuis le navigateur; l'application n'envoie pas son contenu vers le nœud ou vers un stockage externe.
+
+Le hash est calculé localement sur la représentation binaire exacte du fichier. Deux documents visuellement identiques, mais enregistrés avec des métadonnées PDF différentes, peuvent produire deux hashes distincts. Pour éviter les confusions, l'institution doit archiver le fichier effectivement émis et remettre au destinataire l'identifiant créé.
+
+\section{Séquence d'émission}
+Le frontend lit \texttt{issuerNonces(account)}, prépare la signature EIP-712 et recueille la signature du compte institutionnel. L'appel de transaction est soumis par le même signer. Le contrat contrôle successivement l'accès, les arguments, l'unicité du hash et la signature. Il crée ensuite l'identifiant, écrit la structure, incrémente le nonce, ajoute l'identifiant à la liste et émet \texttt{Issued}.
+
+Le reçu de transaction contient l'événement. L'application le décode et affiche l'ID ainsi qu'un extrait du hash de transaction. L'utilisateur doit conserver l'ID et le document original. Le contrat ne stocke pas de copie du fichier et ne produit pas une attestation PDF prête à imprimer.
+
+\section{Séquence de révocation}
+L'émetteur saisit l'identifiant et un motif. Le frontend appelle \texttt{revokeDiploma}; la transaction exige le rôle émetteur et vérifie que l'adresse appelante est l'émetteur original. Le contrat marque l'entrée comme révoquée et publie le motif dans \texttt{Revoked}. Aucun élément n'est supprimé.
+
+Les valeurs proposées par l'interface sont « erreur », « fraude » et « plagiat ». Un motif public peut être sensible ou contesté; la politique de l'institution doit donc déterminer les libellés, leur niveau de détail et le processus de recours. Le code accepte actuellement n'importe quelle chaîne non vide, sans mécanisme de preuve ni approbation secondaire.
+
+\section{Événements et audit}
+Les événements facilitent l'indexation sans parcourir le stockage du contrat. Ils permettent de reconstruire les décisions d'émission et de révocation avec l'adresse de l'émetteur et le numéro de bloc. L'historique du frontend récupère tous les événements depuis le bloc zéro; cette stratégie est convenable pour une démonstration courte, mais peut être limitée par le fournisseur RPC sur un réseau chargé.
+
+\figureplaceholder{sequence-emission.png}{Séquence du calcul local du hash, de la signature EIP-712 et de la transaction d'émission.}{Séquence d'émission signée sur le réseau local.}
+
+\figureplaceholder{demo-emission.png}{Capture de la confirmation de signature et d'émission sur le réseau local.}{Démonstration locale de l'émission d'un diplôme.}
+
+\figureplaceholder{sequence-revocation.png}{Séquence de révocation et de vérification publique du statut.}{Séquence de révocation d'un diplôme.}
+
+\figureplaceholder{demo-revocation.png}{Capture du parcours de révocation et de l'événement correspondant sur le réseau local.}{Démonstration locale de la révocation d'un diplôme.}
+
+\chapter{Vérification publique, espace étudiant et QR}
+
+\section{Vérification sans compte}
+La fonction de vérification utilise le contrat connecté à un fournisseur en lecture seule. L'utilisateur fournit un ID et le hash du fichier ou choisit le PDF. Le navigateur calcule le hash et appelle \texttt{verify(id, hash)}. La lecture peut être effectuée sans compte ni signature parce qu'elle ne modifie pas l'état.
+
+Le contrat retourne l'un des statuts \texttt{NotFound}, \texttt{Valid}, \texttt{Revoked} ou \texttt{HashMismatch}, ainsi que l'émetteur et l'horodatage lorsqu'une entrée existe. Un vérificateur doit utiliser l'identifiant correct; le contrat ne fait pas de recherche globale par hash.
+
+\section{Interprétation des résultats}
+\begin{itemize}
+  \item \textbf{Valide :} l'ID existe, le hash fourni correspond et le statut n'est pas révoqué.
+  \item \textbf{Document différent :} l'ID existe, mais le hash diffère.
+  \item \textbf{Révoqué :} le hash correspond à une entrée révoquée.
+  \item \textbf{Diplôme introuvable :} l'ID fourni ne référence aucune entrée.
+\end{itemize}
+Le résultat est une assertion on-chain à propos du hash. Le vérificateur doit également examiner l'adresse de l'émetteur et décider s'il reconnaît l'institution. Le texte « valide » ne signifie pas validation d'accréditation par une autorité centrale.
+
+\section{Espace étudiant}
+L'espace étudiant utilise l'adresse du portefeuille connecté. Il récupère la liste puis chaque diplôme, affiche le statut, l'ID abrégé, l'émetteur et le motif éventuel. La page ne contient pas de formulaire de recherche par adresse et n'effectue pas de contrôle d'identité civile.
+
+Comme les fonctions de lecture sont publiques et l'adresse est une donnée pseudonyme de chaîne, l'espace ne constitue pas un coffre-fort privé. Il est une interface de consultation pratique. Un autre client capable d'interroger le contrat peut lire les mêmes données publiques.
+
+\section{QR code}
+Le bouton QR construit une URL incluant \texttt{diplomaId} et le hash. À l'ouverture, les champs de vérification sont préremplis. Le QR n'embarque pas le PDF; le vérificateur doit obtenir le fichier original séparément ou utiliser le hash inclus.
+
+Un scanner caméra n'est pas développé dans le frontend actuel. Le QR généré pointe vers l'adresse de page courante; un lien \texttt{localhost} ne fonctionnera pas depuis un téléphone distant sans exposer le serveur de développement à un réseau accessible.
+
+\figureplaceholder{ecran-verification.png}{Capture de l'interface de vérification publique après comparaison du document.}{Vérification d'un diplôme sur le réseau local.}
+
+\figureplaceholder{ecran-etudiant-qr.png}{Capture de l'espace étudiant et du QR de vérification généré.}{Consultation d'un diplôme et génération d'un QR de vérification.}
+
+\chapter{Application web et expérience utilisateur}
+
+\section{Technologies du frontend}
+Le frontend est une application React servie par Vite. ethers.js v6 sert à créer un \texttt{BrowserProvider}, à récupérer le signer MetaMask, à construire le contrat depuis l'ABI et à interroger le réseau. La bibliothèque \texttt{qrcode} génère l'image de vérification.
+
+L'interface comprend les onglets Vérifier, Institution, Étudiant et Historique. Elle affiche des notifications de succès ou d'erreur, ainsi qu'un indicateur textuel pendant les opérations. Le CSS gère une mise en page responsive et distingue visuellement le statut valide, révoqué et invalide.
+
+\section{Connexion portefeuille}
+Le bouton « Connecter » demande \texttt{eth\_requestAccounts}. Le frontend lit ensuite le chain ID, vérifie la présence de code à l'adresse de contrat et interroge les rôles. Une erreur de chaîne ou d'adresse est signalée à l'utilisateur. En local, MetaMask doit pointer sur le réseau Hardhat configuré sur \texttt{127.0.0.1:8545}, chain ID 31337.
+
+Les opérations d'écriture passent par MetaMask et le compte correspondant. Une lecture publique utilise le fournisseur RPC sans signer. La connexion à MetaMask ne crée pas de compte institutionnel et ne donne aucun rôle; le rôle est accordé dans l'état du contrat par un administrateur.
+
+\section{Gestion des erreurs}
+Les appels du frontend sont protégés par des blocs \texttt{try/catch} qui affichent les messages d'échec. Les erreurs attendues incluent l'absence de portefeuille, un réseau incorrect, un compte sans rôle, un PDF manquant, un hash déjà enregistré, une signature invalidée et une transaction rejetée.
+
+La dApp doit éviter de transformer une erreur en succès apparent. Si MetaMask rejette la demande, le reçu n'est pas traité comme confirmé. Une amélioration envisagée serait de traduire les erreurs personnalisées du contrat en explications françaises contextualisées.
+
+\section{Accessibilité et améliorations UX}
+Les boutons et champs sont utilisables au clavier dans la plupart des parcours, et des libellés sont associés aux entrées. Les évolutions possibles comprennent un meilleur retour de progression, la copie rapide des IDs, la validation préalable des adresses, la recherche par identifiant dans l'espace étudiant et l'affichage du réseau et de l'adresse complète de l'émetteur.
+
+Le menu institution reste visible pour les comptes non-émetteurs dans le code décrit. Les boutons d'émission et de révocation sont désactivés et les contrôles du contrat rejettent de toute façon les transactions non autorisées. Le masquage de l'onglet en fonction du rôle constitue une amélioration d'interface à intégrer sans le considérer comme un contrôle de sécurité.
+
+\figureplaceholder{ecran-institution.png}{Capture des formulaires d'émission, de révocation et de gestion des émetteurs.}{Interface institutionnelle de DiplomaChain.}
+
+\figureplaceholder{ecran-historique.png}{Capture de l'historique des événements du réseau local.}{Historique des émissions sur le réseau local.}
+
+\chapter{Installation, exécution et déploiement}
+
+\section{Prérequis}
+L'environnement doit disposer de Node.js, npm et d'un portefeuille injecté pour les opérations signées. Les dépendances du contrat et du frontend s'installent séparément avec \texttt{npm install} à la racine et \texttt{npm --prefix web install}. Le PDF source du sujet est conservé à la racine sous \texttt{ProjetModuleBKC.pdf}.
+
+\section{Démonstration locale}
+Le démarrage local se déroule dans trois terminaux. Le premier exécute \texttt{npm run node}; le second \texttt{npm run deploy:local}; le troisième \texttt{npm run web}. Le frontend est accessible sur \texttt{http://localhost:5173}. Le réseau à ajouter dans MetaMask utilise l'URL RPC \texttt{http://127.0.0.1:8545} et le chain ID 31337.
+
+Le compte local affiché comme déployeur est admin et issuer initial selon le script. Les clés Hardhat sont publiques et doivent être utilisées uniquement sur le réseau local; elles ne sont jamais destinées à être importées sur un réseau réel. Lorsque le nœud est redémarré, son état repart à zéro et un nouveau déploiement est nécessaire.
+
+\section{Déploiement du contrat}
+Le script récupère le premier signer Hardhat, déploie \texttt{DiplomaRegistry} avec ce compte comme administrateur, lui accorde \texttt{ISSUER\_ROLE}, affiche l'adresse, le réseau et le chain ID puis écrit l'adresse dans \texttt{web/src/deployment.json}. Cette procédure rend la démonstration répétable.
+
+Sur Sepolia, le RPC et la clé sont lus dans \texttt{.env}. Le déploiement doit employer un compte dédié financé en ETH de test. L'interface distante doit ensuite recevoir \texttt{VITE\_CONTRACT\_ADDRESS} et \texttt{VITE\_RPC\_URL}. Aucun résultat de déploiement Sepolia n'est inclus dans ce rapport : le statut doit être complété après exécution et vérification.
+
+\section{Sécurité opérationnelle}
+Les fichiers \texttt{.env} ne doivent pas être commités. Un secret de portefeuille doit être conservé hors du dépôt, ne jamais être collé dans le site et ne pas être inclus dans une capture du rapport. En environnement réel, la configuration du relayer RPC, des comptes administrateurs, de la clé institutionnelle et de la sauvegarde doit être documentée.
+
+\figureplaceholder{configuration-metamask.png}{Configuration du réseau local Hardhat dans MetaMask.}{Configuration du réseau local dans MetaMask.}
+
+\figureplaceholder{journal-deploiement.png}{Journal du déploiement local du contrat et de l'attribution du rôle initial.}{Déploiement local de DiplomaRegistry.}
+
+\chapter{Stratégie de test et résultats}
+
+\section{Tests du contrat}
+La suite \texttt{test/DiplomaRegistry.test.js} utilise Mocha/Chai via Hardhat Toolbox. Chaque test redéploie un contrat isolé et accorde le rôle issuer à un compte de test. Le helper de test produit la même donnée typée EIP-712 que le frontend, avec le chain ID, l'adresse du contrat et le nonce courant.
+
+Les huit tests couvrent les rôles au déploiement, l'émission autorisée, l'événement et la liste du titulaire, le rejet d'un appel sans rôle, les adresses et hashes invalides, une signature ne correspondant pas aux données, les différents statuts de vérification, la restriction de révocation à l'émetteur d'origine et l'administration des émetteurs.
+
+\section{Couverture}
+La commande \texttt{npm run coverage} a rapporté 97,22\,\% de statements, 72,73\,\% de branches, 91,67\,\% des fonctions et 97,62\,\% des lignes pour le contrat. Le seuil pédagogique porte sur la couverture des fonctions; le résultat fonctionnel est supérieur à 80\,\%. La couverture des branches est plus faible, ce qui montre qu'une mesure globale ne suffit pas à prouver l'exhaustivité des tests.
+
+La ligne non couverte relevée dans ce rapport est un chemin de support d'interface hérité d'AccessControl. La couverture ne garantit ni l'absence de vulnérabilité ni l'adéquation des règles métier. Une revue manuelle et des tests de propriétés restent nécessaires.
+
+\section{Scénarios et résultats attendus}
+\begin{longtable}{p{4cm}p{6.5cm}p{3cm}}
+\caption{Scénarios de test fonctionnels}\\
+\toprule
+\textbf{Scénario} & \textbf{Action} & \textbf{Résultat attendu}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Scénario} & \textbf{Action} & \textbf{Résultat attendu}\\
+\midrule
+\endhead
+Émission valide & Émetteur signe les bons champs et soumet le hash & ID créé; nonce incrémenté\\
+Appel non autorisé & Adresse sans ISSUER\_ROLE appelle l'émission & Transaction rejetée\\
+Signature altérée & Signature créée pour un hash, autre hash soumis & InvalidSignature\\
+Hash nul & Émission avec bytes32(0) & InvalidHash\\
+Émetteur non-original & Un autre issuer révoque le diplôme & Transaction rejetée\\
+Document modifié & Vérification avec empreinte différente & HashMismatch\\
+Diplôme révoqué & Vérification du PDF après révocation & Revoked\\
+ID inexistant & Vérification d'un identifiant absent & NotFound\\
+\bottomrule
+\end{longtable}
+
+\section{Limites des tests actuels}
+Les tests automatisés portent principalement sur le contrat. Ils n'automatisent pas le navigateur, les popups MetaMask, l'ergonomie responsive ni l'intégration Sepolia. Les cas de perte réseau, de changement de compte après connexion ou de RPC limitant les logs doivent être testés manuellement ou couverts par des tests end-to-end.
+
+Il serait pertinent d'ajouter des tests pour la signature du mauvais chain ID, de l'autre adresse de contrat, de l'URI altérée, d'un nonce déjà consommé et d'une signature malformée. Des tests d'invariants pourraient vérifier qu'un hash n'est jamais réutilisé et qu'un diplôme révoqué ne redevient jamais valide.
+
+\chapter{Analyse de sécurité}
+
+\section{Actifs et objectifs}
+Les actifs sont l'intégrité des diplômes, la clé de chaque institution, la clé administrateur, l'association adresse-titulaire, la disponibilité du registre et la réputation des institutions. Les objectifs comprennent l'empêchement des émissions non autorisées, la détection de fichiers modifiés, l'impossibilité d'altérer discrètement un statut et la traçabilité des révocations.
+
+Les limites de confiance se situent entre le navigateur et son utilisateur, le portefeuille et la clé privée, le fournisseur RPC, le contrat, l'administrateur et les systèmes hors chaîne. Une compromission d'un composant peut avoir des effets différents : un RPC malveillant peut cacher ou retarder des données; une clé issuer compromise peut créer de faux enregistrements signés; une clé admin compromise peut autoriser des émetteurs.
+
+\section{Menaces principales}
+\begin{itemize}
+  \item \textbf{Clé d'émetteur volée :} émission de diplômes frauduleux jusqu'au retrait du rôle.
+  \item \textbf{Clé d'administrateur volée :} ajout de comptes émetteurs ou modification des rôles.
+  \item \textbf{Fichier substitué :} détecté si le vérificateur utilise le bon ID et le fichier original.
+  \item \textbf{URI malveillante ou privée :} l'URI reste visible et pourrait exposer des données ou renvoyer vers un contenu indésirable.
+  \item \textbf{Erreur d'adresse étudiante :} enregistrement associé à une adresse erronée; aucune correction directe n'est fournie.
+  \item \textbf{Fournisseur RPC incorrect :} l'application lit une chaîne ou un contrat différent.
+  \item \textbf{Abus de révocation :} un émetteur peut révoquer son émission sans processus d'approbation secondaire.
+\end{itemize}
+
+\section{Contrôles existants}
+Le contrat utilise des rôles OpenZeppelin, vérifie les adresses et les hashes nuls, refuse les URI et motifs vides, empêche la réutilisation d'un hash et vérifie l'émetteur d'origine avant révocation. EIP-712 lie la signature aux données et au domaine; le nonce protège contre le rejeu. L'appel de signature et l'écriture ont lieu dans une fonction sans appel externe.
+
+\texttt{ReentrancyGuard} est appliqué à l'émission. Le contrat ne transfère aucun actif et n'appelle pas de contrat externe; le risque de réentrance dans le chemin actuel est donc limité, mais le garde-fou rend explicite la protection de la mutation. Les opérations suivent un ordre de validations avant écriture. Aucun pattern Checks-Effects-Interactions n'est rendu pertinent par des interactions externes dans les fonctions actuelles.
+
+\section{Clés institutionnelles}
+Une procédure de rotation minimale consiste à identifier l'incident, demander à l'administrateur de retirer le rôle compromis, autoriser une nouvelle adresse sous contrôle, vérifier les émissions récentes par événement, puis instruire les diplômes suspects. Le registre ne peut pas effacer l'historique. Dans l'implémentation actuelle, retirer un émetteur peut aussi l'empêcher de révoquer ses propres anciens diplômes; le plan de réponse doit donc considérer un compte de secours ou une évolution du modèle.
+
+\section{Risques résiduels}
+La sécurité cryptographique ne garantit pas la sécurité opérationnelle. Les clés de test sont publiques, la démonstration locale n'est pas un environnement de production, le rapport ne présente pas d'audit tiers, et les interfaces de portefeuille peuvent être trompées par du phishing. Les données publiques et les erreurs humaines demeurent des risques.
+
+\chapter{Confidentialité, RGPD et gouvernance}
+
+\section{Données personnelles et chaîne}
+Le code ne stocke aucun nom, prénom ou date de naissance dans la structure Diploma. Cependant, l'adresse du titulaire est inscrite on-chain et peut être reliée à une personne. La date, le motif de révocation, le hash et l'URI sont également persistants. L'affirmation « aucune donnée personnelle en clair » ne suffit donc pas à établir que le système ne traite pas de données à caractère personnel.
+
+Un hash peut lui-même devenir une donnée identifiante si le document source est connu ou si l'espace des candidats est réduit. Une adresse pseudonyme ne signifie pas anonymat. Le traitement juridique exige une analyse des finalités, des responsabilités, de la base légale, de la durée et des droits des personnes, au-delà de la seule architecture logicielle.
+
+\section{Droit à l'effacement et immuabilité}
+Une transaction de révocation marque un diplôme comme invalide, mais ne supprime pas l'entrée ni les événements précédents. Le droit à l'effacement est difficile à concilier avec une blockchain immuable, particulièrement si une donnée personnelle a été publiée. La stratégie principale est la minimisation avant écriture et l'absence de stockage des fichiers et attributs descriptifs en clair.
+
+Les métadonnées détaillées devraient être conservées dans un système hors chaîne contrôlé, avec un mécanisme de retrait ou d'accès limité. Une URI publique et permanente peut contrecarrer cette stratégie. Le projet actuel ne met pas en œuvre de pinning IPFS, de suppression de contenu ni de chiffrement des métadonnées.
+
+\section{Données à ne pas saisir}
+Ne jamais placer de nom, de date de naissance, de numéro étudiant, de mention personnelle ou de PDF directement dans les champs on-chain. Ne pas saisir de données sensibles dans le motif public de révocation. Utiliser uniquement des identifiants strictement nécessaires et adopter une adresse étudiant non réutilisée sur des activités sans rapport peut réduire certains liens, sans garantir l'anonymat.
+
+\section{Responsabilités et gouvernance}
+L'administrateur doit définir comment les institutions sont vérifiées avant d'accorder un rôle. Le contrat ne connaît pas les registres d'accréditation et n'effectue pas de contrôle légal. Les décisions d'émission et de révocation relèvent des procédures institutionnelles. Une gouvernance robuste inclurait séparation des tâches, approbation multiple, journalisation, audit régulier et canal de contestation.
+
+\chapter{Limites et perspectives}
+
+\section{Stockage hors chaîne}
+La solution actuelle accepte une URI, mais ne dépose aucun contenu. Un futur service pourrait stocker un JSON minimal ou un VC chiffré, avec contrôle d'accès et stratégie de suppression. Le stockage IPFS garantit la distribution, non la confidentialité ni l'effacement. Le contenu doit être chiffré si sa lecture ne doit pas être publique; la gestion des clés de déchiffrement devient alors un enjeu central.
+
+\section{Amélioration des rôles}
+Une gouvernance future pourrait séparer l'administrateur technique, le conseil d'accréditation et les comptes institutionnels. Une multisignature peut réduire le risque lié à une clé unique. Un mécanisme de pause ou de révocation d'urgence exige une analyse attentive pour éviter un pouvoir centralisé disproportionné.
+
+\section{W3C Verifiable Credentials}
+Une évolution VC pourrait produire une attestation structurée avec issuer, credentialSubject, dates, types et preuve cryptographique. Il faudrait choisir le modèle de données, le format de preuve, la présentation sélective et le traitement de la révocation. Le hash d'un PDF et une signature EIP-712 ne constituent pas à eux seuls un Verifiable Credential conforme.
+
+\section{Méta-transactions}
+Une méta-transaction permettrait à un utilisateur de signer une intention sans payer directement le gas, puis à un relayer de soumettre l'opération. Cela exige un protocole de signature, une protection anti-rejeu, des limites de gas et un financement du relayer. L'implémentation actuelle fait signer et payer chaque transaction d'écriture par son initiateur.
+
+\section{Trésorerie partagée}
+Le projet ne facture pas les émissions; il ne possède donc pas encore de trésorerie à partager. Avant une implémentation, il faut définir qui paie, à quel taux, à qui les fonds sont distribués, comment les remboursements sont gérés et quel mécanisme d'audit s'applique. Introduire des paiements sans décision métier serait prématuré.
+
+\section{Scalabilité et indexation}
+L'historique lit tous les événements depuis le bloc zéro. À grande échelle, un indexeur, des plages de blocs ou une indexation par sous-graphe pourraient réduire le coût et la latence. Une stratégie de pagination est nécessaire si un étudiant possède un grand nombre de diplômes.
+
+\chapter{Conclusion générale}
+
+DiplomaChain propose un registre de vérification de diplômes qui combine calcul local du SHA-256, contrat Solidity, contrôle d'accès, événements, révocation et interface React. Le contrat est la source de vérité pour les autorisations et le statut; le frontend fournit des parcours pratiques pour l'émission, la consultation, le QR code et la vérification publique.
+
+L'ajout d'EIP-712 apporte une signature d'institution vérifiable par le contrat. Le message lie les principaux champs d'émission au chain ID, au contrat et à un nonce. Les tests couvrent les principaux cas normaux et d'échec; les mesures observées dépassent le seuil de couverture des fonctions indiqué dans le sujet.
+
+Le système ne doit cependant pas être décrit comme une solution d'anonymisation ou comme un écosystème de credentials complet. Les adresses et références sont publiques, les données détaillées n'ont pas de stockage hors chaîne intégré, le scanner QR n'est pas disponible, et les options VC, meta-transactions et trésorerie restent à construire. Aucun déploiement Sepolia n'est revendiqué sans preuve de déploiement.
+
+Les travaux prioritaires sont la validation de la gouvernance institutionnelle, le déploiement documenté sur Sepolia, une revue de sécurité indépendante, l'amélioration de l'espace étudiant et de l'expérience portefeuille, ainsi que l'étude d'une solution off-chain conforme aux besoins de confidentialité. Le projet constitue une démonstration pédagogique reproductible, et non un produit de gestion de diplômes prêt à déployer à grande échelle.
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Bibliographie}
+\bibitem{brief}
+S. Hraoui, \emph{Projet de fin de module « Technologie Blockchain » : Plateforme d'émission et de vérification de diplômes basée sur la blockchain}, document PDF fourni avec le projet, 5 pages.
+
+\bibitem{solidity}
+The Solidity Team, \emph{Solidity Documentation}, documentation officielle du langage, \url{https://docs.soliditylang.org/}.
+
+\bibitem{openzeppelin}
+OpenZeppelin, \emph{OpenZeppelin Contracts Documentation}, AccessControl, EIP712, ECDSA et ReentrancyGuard, \url{https://docs.openzeppelin.com/contracts/}.
+
+\bibitem{eip712}
+EIP-712, \emph{Typed structured data hashing and signing}, Ethereum Improvement Proposals, \url{https://eips.ethereum.org/EIPS/eip-712}.
+
+\bibitem{ethers}
+ethers.js, \emph{Documentation version 6}, \url{https://docs.ethers.org/v6/}.
+
+\bibitem{hardhat}
+Hardhat, \emph{Documentation}, environnement de développement Ethereum, \url{https://hardhat.org/docs}.
+
+\bibitem{webcrypto}
+W3C, \emph{Web Cryptography API}, spécification de l'API de cryptographie Web, \url{https://www.w3.org/TR/WebCryptoAPI/}.
+
+\bibitem{rfc6234}
+D. Eastlake et T. Hansen, \emph{US Secure Hash Algorithms (SHA and SHA-based HMAC and HKDF)}, RFC 6234, Internet Engineering Task Force, \url{https://www.rfc-editor.org/rfc/rfc6234}.
+
+\bibitem{vc}
+W3C, \emph{Verifiable Credentials Data Model}, standard et documentation de référence, \url{https://www.w3.org/TR/vc-data-model/}.
+
+\bibitem{rgpd}
+Union européenne, \emph{Règlement (UE) 2016/679 du Parlement européen et du Conseil du 27 avril 2016 (RGPD)}, \url{https://eur-lex.europa.eu/eli/reg/2016/679/oj}.
+
+\bibitem{eip155}
+EIP-155, \emph{Simple replay attack protection}, Ethereum Improvement Proposals, \url{https://eips.ethereum.org/EIPS/eip-155}.
+\end{thebibliography}
+
+\end{document}

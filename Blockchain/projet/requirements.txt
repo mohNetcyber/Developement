@@ -1,0 +1,185 @@
+ 
+1 
+Pr.Said Hraoui 
+Projet de fin de module « Technologie Blockchain » 
+Plateforme d'émission et de vérification de diplômes basée sur la blockchain 
+ 
+ 
+1. Informations générales 
+Élément Détail 
+Module Technologie Blockchain 
+Type d'évaluation Projet de fin de module (pratique + soutenance) 
+Public Élèves-ingénieurs (3ᵉ année) 
+Travail Groupes de 3 à 4 étudiants 
+Durée 6 semaines  
+Encadrant Responsable du module 
+2. Contexte et motivation 
+La falsification de diplômes et de titres académiques est un phénomène répandu qui pénalise les 
+institutions, les employeurs et les diplômés honnêtes. La vérification actuelle est lente, manuelle et 
+dépendante de l'institution émettrice. 
+La blockchain offre une solution naturelle à ce problème : un registre immuable, horodaté et vérifiable 
+publiquement, permettant à un tiers (employeur, université étrangère, administration) de vérifier 
+l'authenticité d'un diplôme en quelques secondes, sans contacter l'institution émettrice et sans exposer 
+les données personnelles du diplômé. 
+Ce projet mobilise l'ensemble des concepts du module : hachage cryptographique, transactions, smart 
+contracts, contrôle d'accès, gestion de clés, architecture on-chain/off-chain, tests et déploiement. 
+3. Objectifs pédagogiques 
+À l'issue du projet, l'étudiant doit être capable de : 
+a. Concevoir et implémenter un smart contract Solidity robuste et sécurisé ; 
+b. Structurer une architecture hybride on-chain / off-chain et justifier ce qui doit (ou ne doit pas) 
+être stocké sur la blockchain ; 
+c. Développer une dApp complète (frontend connecté au contrat via ethers.js / Web3.js) ; 
+d. Appliquer les bonnes pratiques de sécurité (OpenZeppelin, checks-effects-interactions, 
+contrôle d'accès) ; 
+e. Rédiger des tests unitaires automatisés et mesurer la couverture ; 
+f. Déployer sur une testnet et gérer le cycle de vie du contrat ; 
+g. Documenter et défendre techniquement ses choix de conception. 
+  
+ 
+2 
+Pr.Said Hraoui 
+4. Description du système attendu 
+4.1 Acteurs et rôles 
+Acteur Description Capacités 
+Institution 
+(émetteur) 
+École / université (adresses 
+autorisées par le contrat) 
+Émettre, révoquer des diplômes ; gérer la 
+liste des émetteurs 
+Étudiant 
+(destinataire) 
+Titulaire du diplôme Consulter ses diplômes ; générer un 
+lien/QR de vérification 
+Vérificateur Employeur, administration, autre 
+université 
+Vérifier publiquement l'authenticité d'un 
+diplôme (sans compte ni wallet) 
+Administrateur Rôle Ownable du contrat Ajouter/retirer des émetteurs autorisés 
+4.2 Fonctionnalités exigées (obligatoires) 
+Smart contract (DiplomaRegistry) : 
+⁃ F1 : issueDiploma(student, diplomaHash, metadataURI) : ancrer le hash du diplôme, avec nom 
+du diplômé, intitulé, année, mention (hachés ou off-chain) ; 
+⁃ F2 : revokeDiploma(diplomaId) : révocation avec motif (erreur, fraude, plagiat) ; 
+⁃ F3 : verify(diplomaId, diplomaHash) : fonction de vérification retournant validité, émetteur, 
+date d'émission, statut ; 
+⁃ F4 : Contrôle d'accès : seules les adresses autorisées peuvent émettre ; éventuellement limitation 
+par batch ; 
+⁃ F5 : Événements (Issued, Revoked) pour l'indexation et la traçabilité. 
+Application (dApp) : 
+⁃ F6 : Interface institution : formulaire d'émission (upload du PDF → hachage côté client SHA-
+256 → transaction) ; 
+⁃ F7 : Interface étudiant : espace listant ses diplômes, génération d'un QR code de vérification ; 
+⁃ F8 : Interface vérificateur publique : upload du PDF reçu (ou scan du QR) → réponse ✅ valide 
+/ ❌ invalide / ⚠️ révoqué ; 
+⁃ F9 : Historique des émissions consultable (events). 
+4.3 Fonctionnalités optionnelles (bonus) 
+⁃ Signature numérique du diplôme par l'institution (en plus du hash) ; 
+⁃ Vérifiable Credentials (standard W3C) ; 
+⁃ Récusation de gas / meta-transactions ; 
+⁃ Support multi-institutions avec trésorerie partagée. 
+ 
+3 
+Pr.Said Hraoui 
+4.4 Architecture de référence 
+ 
+Principe fondamental exigé : aucune donnée personnelle en clair on-chain (RGPD) : uniquement 
+des hash et des identifiants. 
+5. Contraintes techniques 
+Élément Imposition 
+Langage du contrat Solidity ≥ 0.8.x 
+Framework Hardhat ou Foundry (tests, déploiement, scripts) 
+Bibliothèques OpenZeppelin (Ownable/AccessControl) fortement recommandées 
+Frontend React (ou framework web au choix) + ethers.js / Web3.js 
+Déploiement Testnet Sepolia ou réseau local Hardhat/Ganache (démo reproductible) 
+Tests JavaScript/TypeScript (Hardhat) ou Solidity (Foundry) ; couverture ≥ 80 % 
+des fonctions du contrat 
+Versionnage Git (commits réguliers et significatifs par tous les membres) 
+Stockage off-chain IPFS (bonus) ou simple serveur (minimum) 
+ 
+  
+
+ 
+4 
+Pr.Said Hraoui 
+6. Planning et jalons (6 semaines) 
+Semaine Activité Jalon évaluable 
+S1 Analyse, architecture, maquettes UI, choix 
+on-chain/off-chain 
+J1 : dossier de conception (2–3 pages) 
+validé par l'encadrant 
+S2 Implémentation du smart contract + premier 
+test de bout en bout 
+J2 : contrat compilé, tests de base 
+S3 Sécurisation (contrôle d'accès, revue des 
+patterns) + tests complets 
+J3 : couverture ≥ 80 %, revue de sécurité 
+S4 Développement dApp (interfaces institution + 
+étudiant) 
+J4 : démo émission → vérification en 
+local 
+S5 Interface publique, QR code, déploiement 
+testnet, finitions 
+J5 : application déployée et démontrable 
+S6 Rédaction du rapport, répétition, soutenance J6 : livrables finaux + soutenance 
+Les jalons intermédiaires comptent dans la note de suivi (voir §9). 
+7. Livrables 
+a. Dépôt Git complet (contrats, tests, dApp, scripts, README d'installation et d'exécution) ; 
+b. Rapport technique (15–20 pages) : contexte, architecture, choix de conception (notamment 
+on-chain vs off-chain), analyse de sécurité, répartition du travail, limites et perspectives ; 
+c. Démo vidéo de 5 minutes maximum (scénario complet : émission → vérification → révocation) 
+; 
+d. Soutenance : 15 minutes de présentation + 10 minutes de questions (chaque membre doit 
+pouvoir répondre sur toutes les parties). 
+8. Analyse de sécurité exigée 
+Le rapport doit contenir une section dédiée traitant a minima : 
+⁃ Confidentialité : quelles données sont on-chain / off-chain, conformité RGPD (droit à 
+l'effacement vs immuabilité : discussion attendue) ; 
+⁃ Intégrité : pourquoi le SHA-256 du PDF garantit l'infalsifiabilité ; 
+⁃ Contrôle d'accès : gestion des rôles, risque d'un émetteur compromis ; 
+⁃ Patterns de sécurité : checks-effects-interactions, gestion de la réentrance, validation des 
+entrées ; 
+⁃ Cycle de vie des clés : que se passe-t-il si la clé de l'institution est volée ? (procédure de rotation 
+attendue) ; 
+⁃ Révocation : sémantique (erreur de saisie vs fraude) et impact. 
+  
+ 
+5 
+Pr.Said Hraoui 
+9. Grille d'évaluation (note /20) 
+Critère Description Points 
+Smart contract Fonctionnalités complètes, qualité du code, gas optimisé 4 
+Sécurité Contrôle d'accès correct, patterns appliqués, analyse de sécurité 
+du rapport 
+3 
+Tests Couverture ≥ 80 %, pertinence des cas (y compris cas d'erreur) 3 
+dApp Parcours complet émission → vérification, ergonomie, page 
+publique 
+4 
+Soutenance Maîtrise technique, réponses aux questions (chaque membre 
+interrogé) 
+3 
+Rapport et 
+documentation 
+Structure, justification des choix, README 2 
+Suivi et travail d'équipe Jalons respectés, commits Git équilibrés 1 
+Règles particulières : 
+⁃ Vulnérabilité critique non identifiée dans le contrat (contrôle d'accès manquant, réentrance 
+exploitable) : −4 points sur la note finale ; 
+⁃ Détection par l'équipe et correctif documenté : aucun malus (au contraire, valorisé) ; 
+⁃ Membre ne pouvant répondre sur aucune partie en soutenance : note individuelle plafonnée ; 
+⁃ Détection de plagiat de code (entre groupes ou depuis Internet sans compréhension) : 0 au projet. 
+10. Ressources et environnement 
+⁃ Documentation : docs.soliditylang.org, docs.openzeppelin.com, docs.ethers.org ; 
+⁃ Faucet Sepolia pour les frais de testnet ; 
+⁃ Slack/Forum du module pour les questions (réponse sous 48 h) ; 
+⁃ Séance de TP1 entièrement dédiée à la mise en place de l'environnement (Hardhat/Foundry). 
+11. Variantes thématiques (si l'enseignant souhaite diversifier les sujets) 
+a. Traçabilité de médicaments dans la chaîne d'approvisionnement (lot, laboratoire, distributeur) 
+; 
+b. Vote électronique vérifiable (1 voix par adresse, résultats consultables) ; 
+c. Micro-assurance paramétrique (paiement automatique déclenché par un oracle météo) ; 
+d. Titres de propriété foncière (enregistrement et transfert de parcelles). 
+Chaque variante suit la même grille d'évaluation et la même structure de livrables. 
+ 
+ 
